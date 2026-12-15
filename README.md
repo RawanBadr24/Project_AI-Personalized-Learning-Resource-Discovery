@@ -104,8 +104,8 @@ Milestone2_ProProject/
    Create a `.env` file in the project root containing your `GROQ_API_KEY` (and optional `TAVILY_API_KEY` or `LANGSMITH_*` keys). All runtime defaults—including Groq model names, the SQLite database path (`learners.db`), output directory (`outputs`), and maximum Swarm step limit (`12`)—are preconfigured in `infra/config.py` and can be overridden in `.env` if needed.
 
 4. **Run the application:**
-   ```powershell
-   python main.py
+   ```terminal
+   streamlit run app.py
    ```
    This registers or logs in a learner profile, runs the 5-agent Swarm workflow, prints the readable agent execution trace, saves the session to `learners.db`, and exports a clean PDF roadmap to `outputs/`.
 
