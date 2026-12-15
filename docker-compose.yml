@@ -1,0 +1,9 @@
+services:
+  learning-discovery:
+    build: .
+    container_name: LearningDiscovery-app
+    env_file:
+      - .env
+    volumes:
+    - ./outputs:/app/outputs
+    - ./data:/app/data

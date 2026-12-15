@@ -1,0 +1,1 @@
+""" core schemas and deterministic tools/rules for structured output """
