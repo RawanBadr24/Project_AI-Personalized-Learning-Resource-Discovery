@@ -6,7 +6,7 @@ An intelligent, end-to-end learning path generator and resource discovery system
 
 Try the hosted web application directly in your browser without any local setup:
 
-Live App:
+Live App:https://projectai-personalized-learning-resource-discovery-nmaawkaeucq.streamlit.app/
 
 ## What This Project Does
 
