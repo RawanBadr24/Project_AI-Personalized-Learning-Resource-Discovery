@@ -1,17 +1,23 @@
 # AI Personalized Learning Resource Discovery
 
-An intelligent, end-to-end learning path generator and resource discovery system powered by a **5-agent peer-to-peer LangGraph Swarm**, **Groq Cloud LLMs**, deterministic domain guardrails, and persistent **SQLite** session storage.
+An intelligent, end-to-end learning path generator and resource discovery system powered by a **5-agent peer-to-peer LangGraph Swarm**, **Groq Cloud LLMs**, deterministic domain guardrails, persistent **SQLite** session storage, and a **Streamlit** web interface.
+
+## Live Demo
+
+Try the hosted web application directly in your browser without any local setup:
+
+Live App:
 
 ## What This Project Does
 
-Self-directed learners often struggle with fragmented tutorials, outdated courses, and unstructured study plans. This application solves that problem by taking a learner's specific goal, current experience level, weekly time commitment, target timeline, and preferred learning formats (such as YouTube videos, GitHub repositories, or official documentation) and orchestrating an autonomous multi-agent workflow to build a tailored curriculum.
+Self-directed learners often struggle with fragmented tutorials, outdated courses, and unstructured study plans. This application solves that problem by taking a learner's specific goal, current experience level, weekly time commitment, target timeline, and preferred platforms (YouTube, GitHub, Web Docs, or Hugging Face) and orchestrating an autonomous multi-agent workflow to build a tailored curriculum.
 
 Key capabilities include:
-- **Multi-Source Resource Discovery:** Aggregates learning materials across YouTube, GitHub, and technical web documentation.
+- **Multi-Source Resource Discovery:** Aggregates learning materials across YouTube, GitHub, Hugging Face, and technical web documentation.
 - **Automated Quality & Coverage Evaluation:** Scores every discovered resource against the learner's skill level and goal, automatically triggering a targeted search refinement loop if topic coverage falls short.
 - **Anti-Hallucination & Workload Guardrails:** Enforces strict domain rules that strip unverified URLs, align recommendations with approved candidates, and balance weekly study hours across stages.
-- **Multi-Topic Session Persistence:** Supports learner accounts and isolated conversation threads in SQLite so learners can manage multiple distinct learning tracks and follow up on existing roadmaps.
-- **Clean PDF Roadmap Export:** Generates a formatted, downloadable PDF study guide containing stage objectives, curated links, and hands-on milestone projects.
+- **Multi-Topic Session Persistence:** Supports learner accounts and isolated conversation threads in SQLite (`data/learners.db`) so learners can manage multiple distinct learning tracks and follow up on existing roadmaps.
+- **Interactive Web UI & Clean PDF Export:** Provides a pastel impressionist-styled Streamlit interface with saved roadmap history and one-click downloadable PDF study guides.
 
 ---
 
@@ -19,7 +25,7 @@ Key capabilities include:
 
 Instead of relying on a single monolithic prompt, the backend uses a **LangGraph Swarm** where five specialized agents collaborate through explicit `Command` handoffs and structured Pydantic outputs:
 
-```
+```text
   [ Learner Profile & Goal ]
                │
                ▼
@@ -69,8 +75,10 @@ Milestone2_ProProject/
 ├── infra/
 │   ├── config.py         # Centralized pydantic-settings configuration loader
 │   └── llm.py            # Groq Cloud LLM factory with automatic backup model fallback
+├── data/                 # Persistent SQLite database (data/learners.db)
 ├── outputs/              # Exported PDF learning roadmaps
-├── main.py               # Application entry point (start_learning_journey & CLI runner)
+├── app.py                # Streamlit web UI (accounts, saved sessions, roadmap viewer & PDF download)
+├── main.py               # Core entry point (start_learning_journey & CLI runner)
 ├── test_project.py       # End-to-end async verification suite
 ├── requirements.txt      # Python dependencies
 ├── Dockerfile            # Container build specification
@@ -101,21 +109,29 @@ Milestone2_ProProject/
    ```
 
 3. **Configure environment variables:**
-   Create a `.env` file in the project root containing your `GROQ_API_KEY` (and optional `TAVILY_API_KEY` or `LANGSMITH_*` keys). All runtime defaults—including Groq model names, the SQLite database path (`learners.db`), output directory (`outputs`), and maximum Swarm step limit (`12`)—are preconfigured in `infra/config.py` and can be overridden in `.env` if needed.
+   Create a `.env` file in the project root containing your `GROQ_API_KEY` (and optional `TAVILY_API_KEY` or `LANGSMITH_*` keys) without quotes. All runtime defaults—including Groq model names, the SQLite database path (`data/learners.db`), output directory (`outputs`), and maximum Swarm step limit (`12`)—are preconfigured in `infra/config.py`.
 
-4. **Run the application:**
-   ```terminal
+4. **Run the Streamlit web application:**
+   ```powershell
    streamlit run app.py
    ```
-   This registers or logs in a learner profile, runs the 5-agent Swarm workflow, prints the readable agent execution trace, saves the session to `learners.db`, and exports a clean PDF roadmap to `outputs/`.
+   Open `http://localhost:8501` in your browser to create an account or continue as a guest, select your target platforms, generate a personalized roadmap, inspect the Swarm execution trace, and download your PDF study guide.
 
 ---
 
 ## Running with Docker
-## Windows (PowerShell): :
 
-docker run --rm --pull always -p 8501:8501 --env-file .env -v "${PWD}/outputs:/app/outputs" -v "${PWD}/data:/app/data" rawan4/learningdiscovery:latest
+1. Create a `.env` file in your working directory with your unquoted API keys (`GROQ_API_KEY=...`).
+2. Start the container with port `8501` exposed and host volumes mounted for persistent SQLite storage and PDF exports:
 
-## macOS / Linux (Bash):
+   **Windows (PowerShell):**
+   ```powershell
+   docker run --rm --pull always -p 8501:8501 --env-file .env -v "${PWD}/outputs:/app/outputs" -v "${PWD}/data:/app/data" rawan4/learningdiscovery:latest
+   ```
 
-docker run --rm --pull always -p 8501:8501 --env-file .env -v "$(pwd)/outputs:/app/outputs" -v "$(pwd)/data:/app/data" rawan4/learningdiscovery:latest
+   **macOS / Linux (Bash):**
+   ```bash
+   docker run --rm --pull always -p 8501:8501 --env-file .env -v "$(pwd)/outputs:/app/outputs" -v "$(pwd)/data:/app/data" rawan4/learningdiscovery:latest
+   ```
+
+3. Open `http://localhost:8501` in your browser. Your SQLite database (`data/learners.db`) and generated PDFs (`outputs/`) remain saved on your machine across container restarts.
